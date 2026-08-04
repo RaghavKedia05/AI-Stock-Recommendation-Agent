@@ -1,0 +1,53 @@
+.chart-legend {
+  display: flex;
+  gap: 18px;
+  padding: 13px 22px 0;
+  color: var(--muted);
+  font: 10px DM Mono;
+}
+
+.chart-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+
+.close-price-key::before { background: var(--green); }
+.sma20-key::before { background: var(--amber); }
+.sma50-key::before { background: #8c9df0; }
+.volume-key::before { height: 7px !important; background: #39423d; }
+
+.chart-state {
+  grid-column: 1 / -1 !important;
+  min-height: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chart-state button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: #dce2de;
+  padding: 8px 12px;
+}
+
+.chart-skeleton {
+  width: calc(100% - 44px);
+  height: 270px;
+  background: linear-gradient(90deg, #111513, #19201c, #111513);
+  background-size: 200%;
+  animation: shimmer 1.5s infinite;
+}
+
+.chart-error { border-color: #613b39 !important; }

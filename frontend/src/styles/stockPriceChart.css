@@ -6,6 +6,40 @@
   font: 10px DM Mono;
 }
 
+.chart-heading { gap: 20px; }
+
+.time-range-control {
+  display: flex;
+  border: 1px solid var(--line);
+}
+
+.time-range-control button {
+  min-width: 43px;
+  padding: 9px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 11px DM Mono;
+}
+
+.time-range-control button:hover,
+.time-range-control button:focus-visible {
+  color: #e9edea;
+  background: #1a201d;
+}
+
+.time-range-control button.active {
+  color: #0b110d;
+  background: var(--green);
+}
+
+.chart-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-right: 22px;
+}
+
 .chart-legend span::before {
   content: "";
   display: inline-block;
@@ -51,3 +85,13 @@
 }
 
 .chart-error { border-color: #613b39 !important; }
+
+@media (max-width: 760px) {
+  .chart-heading,
+  .chart-toolbar { align-items: flex-start; flex-direction: column; }
+  .time-range-control { width: 100%; margin-top: 14px; }
+  .time-range-control button { min-width: 0; flex: 1; padding-inline: 4px; }
+  .chart-toolbar { gap: 12px; padding-right: 0; }
+  .chart-legend { flex-wrap: wrap; }
+  .chart-toolbar .toggles { padding: 0 22px 12px; }
+}

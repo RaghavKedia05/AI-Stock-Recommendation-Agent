@@ -1,0 +1,6 @@
+export type Recommendation = 'BUY' | 'HOLD' | 'SELL'
+export interface AnalysisRequest { ticker: string; period: '6mo'|'1y'|'2y'|'5y'|'max'; prediction_horizon: number; buy_threshold: number; sell_threshold: number }
+export interface RecommendationResult { ticker:string; company_name:string|null; exchange:string|null; currency:string|null; latest_price:number; previous_price:number; absolute_change:number; percentage_change:number; recommendation:Recommendation; confidence:number; probabilities:Record<Recommendation,number>; indicators:Record<string,number>; prediction_horizon:number; market_data_timestamp:string; model_name:string; model_version:string; explanation:string; risk_notice:string }
+export interface HistoryPoint { date:string; open:number; high:number; low:number; close:number; adjusted_close:number; volume:number }
+export interface ModelPerformance { model_name:string; model_version:string; training_period:string[]; testing_period:string[]; sample_counts:Record<string,number>; class_distribution:Record<string,number>; test_metrics:{accuracy:number;macro_precision:number;macro_recall:number;macro_f1:number;per_class:Record<Recommendation,{precision:number;recall:number;f1:number;support:number}>;confusion_matrix:number[][]} }
+

@@ -16,5 +16,8 @@ backend/saved_models/*
 node_modules/
 frontend/dist/
 frontend/coverage/
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
 *.log
 .DS_Store

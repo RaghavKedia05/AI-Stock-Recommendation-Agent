@@ -16,7 +16,7 @@ class StockDataCache:
         digest = hashlib.sha256(key.encode()).hexdigest()
         return self.directory / f"{digest}.csv", self.directory / f"{digest}.json"
 
-    def get(self, key: str) -> pd.DataFrame | None:
+    def get(self, key: str) -> tuple[pd.DataFrame, dict[str, str | None]] | None:
         csv_path, metadata_path = self._paths(key)
         if not csv_path.exists() or not metadata_path.exists():
             return None
@@ -24,9 +24,9 @@ class StockDataCache:
         if time.time() - metadata["created_at"] > self.ttl_seconds:
             return None
         frame = pd.read_csv(csv_path, parse_dates=["Date"])
-        return frame.set_index("Date")
+        return frame.set_index("Date"), metadata.get("details", {})
 
-    def set(self, key: str, frame: pd.DataFrame) -> None:
+    def set(self, key: str, frame: pd.DataFrame, details: dict[str, str | None]) -> None:
         csv_path, metadata_path = self._paths(key)
         frame.to_csv(csv_path, index_label="Date")
-        metadata_path.write_text(json.dumps({"created_at": time.time()}), encoding="utf-8")
+        metadata_path.write_text(json.dumps({"created_at": time.time(), "details": details}), encoding="utf-8")

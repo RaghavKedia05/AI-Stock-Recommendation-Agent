@@ -16,3 +16,8 @@ Rows without a future close have no target and are excluded from fitting. Comple
 
 Confidence is the selected classifier's class probability; it is neither an expected return nor a guarantee of correctness. These probabilities are not calibrated in the current version.
 
+## Backtest
+
+The backtest uses only the test period, and skips its first `prediction_horizon` rows because validation labels look that far ahead. A signal from day *t* is held from the close of *t* to the close of *t + 1*: BUY is +1, HOLD is 0 and SELL is -1. Each change of position costs 10 basis points per unit by default, so moving from BUY to SELL costs twice as much as moving from BUY to HOLD.
+
+The model is compared with buy-and-hold and with fixed rules that score the 50/200-day trend (2 points), RSI (2), MACD (1) and price against its 20-day average (1). The rules say BUY at half or more of the available points, and SELL at minus half or less. Sharpe ratio is the mean daily return divided by its standard deviation, annualized by √252, with no risk-free rate.

@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.backtest_routes import router as backtest_router
 from app.api.health_check_routes import router as health_router
 from app.api.model_training_routes import router as model_router
 from app.api.stock_market_data_routes import router as market_router
@@ -35,6 +36,7 @@ app.include_router(health_router, prefix="/api")
 app.include_router(market_router, prefix="/api")
 app.include_router(model_router, prefix="/api")
 app.include_router(recommendation_router, prefix="/api")
+app.include_router(backtest_router, prefix="/api")
 
 
 @app.get("/", include_in_schema=False)

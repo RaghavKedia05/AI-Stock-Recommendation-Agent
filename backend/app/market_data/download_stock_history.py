@@ -57,7 +57,8 @@ def download_stock_history(ticker: str, period: str = "2y") -> StockHistory:
     key = f"{symbol}:{period}"
     cached = cache.get(key)
     if cached is not None:
-        return StockHistory(symbol, cached, from_cache=True)
+        frame, details = cached
+        return StockHistory(symbol, frame, **details, from_cache=True)
     try:
         instrument = yf.Ticker(symbol)
         raw_frame = instrument.history(period=period, auto_adjust=False, timeout=settings.market_data_timeout_seconds)
@@ -67,11 +68,10 @@ def download_stock_history(ticker: str, period: str = "2y") -> StockHistory:
         raise
     except Exception as error:
         raise ApplicationError("Market-data provider request failed.", "market_data_unavailable", 503) from error
-    cache.set(key, frame)
-    return StockHistory(
-        ticker=symbol,
-        frame=frame,
-        company_name=info.get("longName") or info.get("shortName"),
-        exchange=info.get("exchange"),
-        currency=info.get("currency"),
-    )
+    details = {
+        "company_name": info.get("longName") or info.get("shortName"),
+        "exchange": info.get("exchange"),
+        "currency": info.get("currency"),
+    }
+    cache.set(key, frame, details)
+    return StockHistory(symbol, frame, **details)

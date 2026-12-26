@@ -1,4 +1,4 @@
-import type { AnalysisRequest, HistoryPoint, ModelPerformance, RecommendationResult } from '../types/stockRecommendationTypes'
+import type { AnalysisRequest, BacktestResult, HistoryPoint, ModelPerformance, RecommendationResult } from '../types/stockRecommendationTypes'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api'
 async function request<T>(path:string, options?:RequestInit):Promise<T>{
@@ -8,6 +8,7 @@ async function request<T>(path:string, options?:RequestInit):Promise<T>{
 }
 export const stockRecommendationApi={
   analyze:(body:AnalysisRequest)=>request<RecommendationResult>('/recommendations/generate',{method:'POST',body:JSON.stringify(body)}),
+  backtest:(body:AnalysisRequest)=>request<BacktestResult>('/backtests/run',{method:'POST',body:JSON.stringify(body)}),
   history:(ticker:string,period:string)=>request<HistoryPoint[]>(`/stocks/${encodeURIComponent(ticker)}/history?period=${period}`),
   performance:()=>request<ModelPerformance>('/models/performance'),
 }

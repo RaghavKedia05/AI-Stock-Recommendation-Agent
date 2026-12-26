@@ -1,24 +1,42 @@
 # AI Stock Recommendation Agent
 
-A full-stack financial research application that downloads real historical data from Yahoo Finance, engineers causal technical features, trains and compares three classifiers, and presents BUY, HOLD, or SELL estimates in an information-dense React dashboard.
+**Can a machine-learning model that says BUY, HOLD or SELL beat simply buying a stock and keeping it?** This web app trains one on real price history, then tests its advice on later days it never trained on.
 
-> This application is intended solely for educational and research purposes. Its outputs are based on historical market data and machine-learning estimates and should not be considered financial advice. Market conditions can change, predictions may be incorrect, and past performance does not guarantee future results.
+![Dashboard](docs/images/dashboard.png)
 
-## Features
+## The answer
 
-- US and Indian symbols including `AAPL`, `MSFT`, `NVDA`, `TSLA`, `RELIANCE.NS`, and `TCS.NS`
-- Normalized OHLCV history with TTL caching and explicit delayed-data notice
-- 23 causal technical features, configurable five-session/+2%/−2% default labels
-- Logistic Regression, Random Forest, and Gradient Boosting comparison
-- Chronological 70/15/15 evaluation; validation macro F1 selects the model
-- Joblib estimator and human-readable JSON metadata persistence
-- Typed FastAPI routes, OpenAPI, structured errors, CORS, health/readiness
-- Responsive React/TypeScript dashboard with real API data and Recharts visualization
-- Deterministic Pytest suite and containerized local stack
+**Not in this test.** I ran six stocks over roughly the last nine months of a five-year history (8 April to 24 December 2026). The model beat buy-and-hold on none of them, and beat a simple set of hand-written rules on two.
 
-## Architecture and methodology
+| Stock | ML model | Simple rules | Buy and hold |
+|---|---:|---:|---:|
+| AAPL | -22.6% | +14.8% | **+32.6%** |
+| MSFT | +23.3% | +10.0% | **+25.0%** |
+| NVDA | -29.4% | **-6.0%** | -23.0% |
+| TSLA | -19.5% | -31.7% | **+13.7%** |
+| RELIANCE.NS | -16.8% | **+7.0%** | -7.7% |
+| TCS.NS | -8.6% | **+14.8%** | -4.5% |
 
-See [system architecture](docs/system-architecture.md) and [machine-learning methodology](docs/machine-learning-methodology.md). The central leakage rule is simple: future returns create training targets only and never enter the feature contract. Scalers fit on training observations only. Validation and testing always occur later in time.
+Returns include a 0.10% cost each time the position changes. Six stocks over one period is a small sample, so this does not show that the simple rules work either. The results were recorded on 26 December 2026, and running it again later will give different numbers.
+
+![Backtest](docs/images/backtest.png)
+
+## The problem
+
+Stock tools often show a confident signal without showing whether following it would have made money. A model can also look good by accident if information from the future leaks into its training.
+
+## How it works
+
+1. **Get the data.** Download daily prices from Yahoo Finance for US or Indian stocks.
+2. **Describe each day.** Calculate 23 indicators, such as moving averages, RSI and MACD, using only prices known by that day.
+3. **Label the past.** BUY if the price rose more than 2% over the next five trading days, SELL if it fell more than 2%, otherwise HOLD.
+4. **Train on the oldest 70%.** Compare Logistic Regression, Random Forest and Gradient Boosting.
+5. **Choose on the next 15%.** Keep the model with the best macro F1 score, which treats all three labels equally.
+6. **Test on the newest 15%.** Follow the signals from the next day onward, subtract trading costs, and compare with simple rules and buy-and-hold.
+
+The dashboard then shows the signal, the model's confidence, the indicators behind it and the backtest. More detail: [methodology](docs/machine-learning-methodology.md) and [architecture](docs/system-architecture.md).
+
+**Built with:** Python, FastAPI, pandas, scikit-learn, React, TypeScript, Recharts and Docker.
 
 ## Local installation
 
@@ -63,6 +81,7 @@ Dashboard: `http://localhost:8080`; API: `http://localhost:8000`.
 - `POST /api/models/train`
 - `GET /api/models/performance`
 - `POST /api/recommendations/generate`
+- `POST /api/backtests/run`
 
 Example body for training or recommendation generation:
 
@@ -89,17 +108,18 @@ npm run build
 
 Backend: `CORS_ORIGINS`, `MARKET_DATA_CACHE_TTL_SECONDS`, `MARKET_DATA_TIMEOUT_SECONDS`, `MODEL_DIRECTORY`, and `DATA_CACHE_DIRECTORY`. Frontend: `VITE_API_BASE_URL`. Copy the supplied examples; never commit `.env`.
 
-## Screenshots
-
-Add verified screenshots after running the application with live provider access. No static mock screenshot is presented as a working result.
-
 ## Project structure
 
 `backend/app/market_data` owns provider access and normalization; `backend/app/machine_learning` owns features, labels, evaluation, persistence, and prediction; `backend/app/api` is the HTTP boundary. `frontend/src/services` and `hooks` own remote state while focused components render the research workflow. `docs` holds architecture, methodology, and the progress log.
 
-## Known limitations and future work
+## Limitations
 
-Yahoo Finance is an unofficial, possibly delayed source and may change or throttle access. Company metadata is optional. Models are per latest trained symbol/configuration, uncalibrated, and are not a portfolio optimizer. Training is synchronous. Next steps include queued training, versioned multi-symbol artifacts, probability calibration, provider observability, and a strict walk-forward backtest with transaction costs.
+- The backtest leaves out dividends, taxes, price gaps and borrowing fees for SELL positions.
+- It uses one train and test split. Retraining as time moves forward (walk-forward testing) would be a stronger check.
+- The confidence figure is the model's own probability and has not been calibrated.
+- Yahoo Finance is an unofficial source that can be delayed or unavailable.
+
+This project is for learning and research. It is not financial advice.
 
 ## License
 
